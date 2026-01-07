@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Master - Daily Productivity</title>
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --danger: #ef4444;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            
+            /* Status Colors */
+            --col-todo: #e0e7ff; /* Light Indigo */
+            --col-todo-border: #6366f1;
+            --col-doing: #fef3c7; /* Light Amber */
+            --col-doing-border: #f59e0b;
+            --col-done: #d1fae5; /* Light Emerald */
+            --col-done-border: #10b981;
+
+            /* Priority Colors */
+            --prio-high: #ef4444;
+            --prio-med: #f59e0b;
+            --prio-low: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        /* Input Section */
+        .task-input-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        select {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Kanban Board */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .column {
+            background: #eef2f6; /* Slightly darker than body for contrast */
+            padding: 1rem;
+            border-radius: 12px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border: 2px dashed transparent;
+            transition: all 0.2s;
+        }
+
+        .column.drag-over {
+            border-color: var(--primary);
+            background-color: #e0e7ff;
+        }
+
+        .column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid rgba(0,0,0,0.05);
+            margin-bottom: 0.5rem;
+        }
+
+        .col-title {
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .task-count {
+            background: rgba(0,0,0,0.1);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Task Card */
+        .task-card {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            cursor: grab;
+            position: relative;
+            border-left: 4px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .task-card:active {
+            cursor: grabbing;
+        }
+
+        .task-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .task-card.dragging {
+            opacity: 0.5;
+            border: 2px dashed var(--text-secondary);
+        }
+
+        /* Priority Indicators */
+        .priority-high { border-left-color: var(--prio-high); }
+        .priority-medium { border-left-color: var(--prio-med); }
+        .priority-low { border-left-color: var(--prio-low); }
+
+        .task-content {
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.75rem;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tag-high { color: var(--prio-high); background: #fee2e2; }
+        .tag-medium { color: var(--prio-med); background: #fef3c7; }
+        .tag-low { color: var(--prio-low); background: #d1fae5; }
+
+        .task-actions {
+            opacity: 0; 
+            transition: opacity 0.2s;
+        }
+        
+        .task-card:hover .task-actions {
+            opacity: 1;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .btn-icon:hover { color: var(--text-primary); }
+        .btn-icon.delete:hover { color: var(--danger); }
+
+        /* Specific Column Header Colors */
+        .col-todo .col-title { color: var(--col-todo-border); }
+        .col-doing .col-title { color: var(--col-doing-border); }
+        .col-done .col-title { color: var(--col-done-border); }
+
+        /* Empty State */
+        .empty-placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-style: italic;
+            padding: 1rem;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* Edit Input Styling inside card */
+        .edit-input {
+            width: 100%;
+            padding: 0.25rem;
+            font-size: 0.95rem;
+            border: 1px solid var(--primary);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .board {
+                grid-template-columns: 1fr;
+            }
+            .task-actions {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>⚡ Task Master</h1>
+        <button onclick="clearAllTasks()" style="background:none; border:none; color:var(--text-secondary); cursor:pointer; text-decoration:underline;">Reset Data</button>
+    </header>
+
+    <!-- Input Area -->
+    <div class="task-input-card">
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="What needs to be done?" autocomplete="off">
+        </div>
+        <select id="priorityInput">
+            <option value="low">Low Priority</option>
+            <option value="medium" selected>Medium Priority</option>
+            <option value="high">High Priority</option>
+        </select>
+        <button class="btn-add" onclick="addTask()">Add Task</button>
+    </div>
+
+    <!-- Kanban Board -->
+    <div class="board">
+        
+        <!-- To Do Column -->
+        <div class="column col-todo" id="todo" 
+             ondragover="allowDrop(event)" 
+             ondrop="drop(event)" 
+             ondragenter="dragEnter(event)"
+             ondragleave="dragLeave(event)">
+            <div class="column-header">
+                <span class="col-title">To Do</span>
+                <span class="task-count" id="count-todo">0</span>
+            </div>
+            <div id="list-todo"></div>
+        </div>
+
+        <!-- In Progress Column -->
+        <div class="column col-doing" id="doing"
+             ondragover="allowDrop(event)" 
+             ondrop="drop(event)"
+             ondragenter="dragEnter(event)"
+             ondragleave="dragLeave(event)">
+            <div class="column-header">
+                <span class="col-title">In Progress</span>
+                <span class="task-count" id="count-doing">0</span>
+            </div>
+            <div id="list-doing"></div>
+        </div>
+
+        <!-- Done Column -->
+        <div class="column col-done" id="done"
+             ondragover="allowDrop(event)" 
+             ondrop="drop(event)"
+             ondragenter="dragEnter(event)"
+             ondragleave="dragLeave(event)">
+            <div class="column-header">
+                <span class="col-title">Done</span>
+                <span class="task-count" id="count-done">0</span>
+            </div>
+            <div id="list-done"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // --- State Management ---
+    const STORAGE_KEY = 'taskMaster_data';
+    let tasks = [];
+
+    // Load data on startup
+    function init() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            tasks = JSON.parse(stored);
+        } else {
+            // Seed some initial data if empty
+            tasks = [
+                { id: '1', text: 'Welcome to Task Master!', status: 'todo', priority: 'medium', timestamp: Date.now() },
+                { id: '2', text: 'Drag me to "In Progress"', status: 'todo', priority: 'low', timestamp: Date.now() },
+                { id: '3', text: 'Mark me as Done', status: 'doing', priority: 'high', timestamp: Date.now() }
+            ];
+            saveData();
+        }
+        renderBoard();
+    }
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        updateCounts();
+    }
+
+    function clearAllTasks() {
+        if(confirm('Are you sure you want to delete all tasks?')) {
+            tasks = [];
+            saveData();
+            renderBoard();
+        }
+    }
+
+    // --- Task Operations ---
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        const prioritySelect = document.getElementById('priorityInput');
+        const text = input.value.trim();
+
+        if (!text) {
+            input.focus();
+            return;
+        }
+
+        const newTask = {
+            id: Date.now().toString(), // Simple unique ID
+            text: text,
+            priority: prioritySelect.value,
+            status: 'todo', // Default column
+            timestamp: Date.now()
+        };
+
+        tasks.push(newTask);
+        input.value = '';
+        saveData();
+        renderBoard();
+    }
+
+    // Handle Enter key in input
+    document.getElementById('taskInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') addTask();
+    });
+
+    function deleteTask(id) {
+        if(confirm('Delete this task?')) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveData();
+            renderBoard();
+        }
+    }
+
+    function enableEdit(id) {
+        const taskEl = document.getElementById(`task-${id}`);
+        const currentText = tasks.find(t => t.id === id).text;
+        
+        // Replace text with input
+        taskEl.querySelector('.task-content').innerHTML = `
+            <input type="text" class="edit-input" id="edit-input-${id}" value="${currentText}">
+        `;
+        
+        const input = document.getElementById(`edit-input-${id}`);
+        input.focus();
+        
+        // Save on blur or enter
+        const saveEdit = () => {
+            const newText = input.value.trim();
+            if(newText) {
+                tasks = tasks.map(t => t.id === id ? {...t, text: newText} : t);
+                saveData();
+            }
+            renderBoard();
+        };
+
+        input.addEventListener('blur', saveEdit);
+        input.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') saveEdit();
+        });
+    }
+
+    // --- Rendering ---
+    function renderBoard() {
+        // Clear columns
+        document.getElementById('list-todo').innerHTML = '';
+        document.getElementById('list-doing').innerHTML = '';
+        document.getElementById('list-done').innerHTML = '';
+
+        const columns = {
+            todo: document.getElementById('list-todo'),
+            doing: document.getElementById('list-doing'),
+            done: document.getElementById('list-done')
+        };
+
+        if (tasks.length === 0) {
+            Object.values(columns).forEach(col => col.innerHTML = '<div class="empty-placeholder">No tasks</div>');
+            updateCounts();
+            return;
+        }
+
+        tasks.forEach(task => {
+            const card = document.createElement('div');
+            card.className = `task-card priority-${task.priority}`;
+            card.id = `task-${task.id}`;
+            card.draggable = true;
+            
+            // Drag Events
+            card.addEventListener('dragstart', dragStart);
+            card.addEventListener('dragend', dragEnd);
+
+            card.innerHTML = `
+                <div class="task-content">${escapeHtml(task.text)}</div>
+                <div class="task-meta">
+                    <span class="tag tag-${task.priority}">${task.priority}</span>
+                    <div class="task-actions">
+                        <button class="btn-icon" onclick="enableEdit('${task.id}')" title="Edit">✏️</button>
+                        <button class="btn-icon delete" onclick="deleteTask('${task.id}')" title="Delete">🗑️</button>
+                    </div>
+                </div>
+            `;
+
+            if (columns[task.status]) {
+                columns[task.status].appendChild(card);
+            }
+        });
+
+        updateCounts();
+    }
+
+    function updateCounts() {
+        document.getElementById('count-todo').innerText = tasks.filter(t => t.status === 'todo').length;
+        document.getElementById('count-doing').innerText = tasks.filter(t => t.status === 'doing').length;
+        document.getElementById('count-done').innerText = tasks.filter(t => t.status === 'done').length;
+    }
+
+    // --- Drag and Drop Logic ---
+    let draggedTaskId = null;
+
+    function dragStart(e) {
+        draggedTaskId = e.target.id.replace('task-', '');
+        e.target.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        // Required for Firefox
+        e.dataTransfer.setData('text/plain', draggedTaskId); 
+    }
+
+    function dragEnd(e) {
+        e.target.classList.remove('dragging');
+        // Remove drag-over styling from all columns
+        document.querySelectorAll('.column').forEach(col => col.classList.remove('drag-over'));
+        draggedTaskId = null;
+    }
+
+    function dragEnter(e) {
+        e.preventDefault();
+        const column = e.target.closest('.column');
+        if (column) column.classList.add('drag-over');
+    }
+
+    function dragLeave(e) {
+        const column = e.target.closest('.column');
+        // Only remove class if we are actually leaving the column (not entering a child)
+        if (column && !column.contains(e.relatedTarget)) {
+            column.classList.remove('drag-over');
+        }
+    }
+
+    function allowDrop(e) {
+        e.preventDefault(); // Necessary to allow dropping
+    }
+
+    function drop(e) {
+        e.preventDefault();
+        const column = e.target.closest('.column');
+        
+        if (column && draggedTaskId) {
+            const newStatus = column.id;
+            
+            // Find task and update status
+            const taskIndex = tasks.findIndex(t => t.id === draggedTaskId);
+            if (taskIndex > -1 && tasks[taskIndex].status !== newStatus) {
+                tasks[taskIndex].status = newStatus;
+                saveData();
+                renderBoard();
+            }
+        }
+        
+        if (column) column.classList.remove('drag-over');
+    }
+
+    // Helper to prevent XSS
+    function escapeHtml(text) {
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
+        return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
+
+    // Run
+    init();
+
+</script>
+
+</body>
+</html>

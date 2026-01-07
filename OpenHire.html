@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenHire - ATS Platform</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        
+        body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.5; padding-bottom: 2rem; }
+
+        /* --- Components --- */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 0.5rem 1rem; border-radius: var(--radius); border: none; cursor: pointer;
+            font-weight: 500; font-size: 0.875rem; transition: all 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: var(--bg-body); border-color: var(--text-muted); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+        .w-full { width: 100%; }
+
+        .input-group { margin-bottom: 1rem; }
+        .input-group label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; color: var(--text-muted); }
+        .input-control {
+            width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius);
+            font-size: 0.875rem; transition: border 0.2s;
+        }
+        .input-control:focus { outline: none; border-color: var(--primary); ring: 2px solid var(--primary); }
+
+        .card { background: var(--bg-card); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 1rem; }
+        .badge { padding: 0.25rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .badge-fulltime { background: #dbeafe; color: #1e40af; }
+        .badge-parttime { background: #fef3c7; color: #92400e; }
+        .badge-remote { background: #dcfce7; color: #166534; }
+        
+        /* --- Layout --- */
+        header {
+            background: var(--bg-card); border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 50; padding: 0 1rem;
+        }
+        .nav-container {
+            max-width: 1200px; margin: 0 auto; height: 64px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { font-weight: 700; font-size: 1.25rem; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+        .nav-link { text-decoration: none; color: var(--text-muted); font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+        .nav-link:hover, .nav-link.active { color: var(--primary); }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .grid { display: grid; gap: 1.5rem; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+        .section-title { font-size: 1.5rem; margin-bottom: 1rem; font-weight: 700; }
+        .hidden { display: none !important; }
+
+        /* --- Kanban Board --- */
+        .kanban-board { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; }
+        .kanban-column {
+            min-width: 280px; background: var(--bg-body); border-radius: var(--radius);
+            padding: 1rem; display: flex; flex-direction: column; gap: 1rem;
+        }
+        .kanban-header { font-weight: 600; font-size: 0.875rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+        .kanban-card {
+            background: var(--bg-card); padding: 1rem; border-radius: var(--radius);
+            box-shadow: var(--shadow); cursor: grab; border-left: 4px solid transparent;
+            transition: transform 0.2s;
+        }
+        .kanban-card:active { cursor: grabbing; transform: scale(0.98); }
+        .kanban-card:hover { transform: translateY(-2px); }
+        .kanban-card.status-Applied { border-left-color: var(--secondary); }
+        .kanban-card.status-Review { border-left-color: var(--info); }
+        .kanban-card.status-Interview { border-left-color: var(--warning); }
+        .kanban-card.status-Offer { border-left-color: var(--success); }
+        .kanban-card.status-Rejected { border-left-color: var(--danger); }
+        
+        /* --- Toast & Modal --- */
+        .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 100; display: flex; flex-direction: column; gap: 0.5rem; }
+        .toast {
+            background: #1f2937; color: white; padding: 0.75rem 1rem; border-radius: var(--radius);
+            box-shadow: var(--shadow); font-size: 0.875rem; animation: slideIn 0.3s ease; display: flex; align-items: center; gap: 0.5rem;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+            z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+        .modal {
+            background: var(--bg-card); width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+            border-radius: var(--radius); padding: 1.5rem; transform: translateY(20px); transition: transform 0.2s;
+        }
+        .modal-overlay.open .modal { transform: translateY(0); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .modal-title { font-size: 1.25rem; font-weight: 700; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+
+        /* --- Analytics --- */
+        .stat-card { text-align: center; padding: 1rem; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 0.875rem; color: var(--text-muted); }
+        .funnel-bar { height: 24px; background: var(--bg-body); border-radius: 12px; overflow: hidden; margin-bottom: 0.5rem; position: relative; }
+        .funnel-fill { height: 100%; background: var(--primary); width: 0%; transition: width 1s ease; }
+        .funnel-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.75rem; font-weight: 600; color: white; text-shadow: 0 0 2px black; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Notification Area -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Navigation -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="app.router('home')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                OpenHire
+            </a>
+            <nav class="nav-links" id="nav-links">
+                <!-- Links injected by JS -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app-container" class="container">
+        
+        <!-- VIEW: Public Job Portal -->
+        <section id="view-home" class="view">
+            <div style="margin-bottom: 2rem;">
+                <h1 class="section-title">Find your next opportunity</h1>
+                <div class="card" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <input type="text" id="search-input" class="input-control" placeholder="Search by title or keyword..." style="flex: 2;">
+                    <select id="filter-location" class="input-control" style="flex: 1;">
+                        <option value="">All Locations</option>
+                        <option value="Remote">Remote</option>
+                        <option value="New York">New York</option>
+                        <option value="London">London</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="app.renderJobs()">Search</button>
+                </div>
+            </div>
+            <div id="job-list" class="grid grid-2">
+                <!-- Job Cards Injected Here -->
+            </div>
+        </section>
+
+        <!-- VIEW: Login / Register -->
+        <section id="view-auth" class="view hidden">
+            <div style="max-width: 400px; margin: 2rem auto;">
+                <div class="card">
+                    <h2 class="section-title" style="text-align: center;" id="auth-title">Welcome Back</h2>
+                    <form id="auth-form" onsubmit="app.handleAuth(event)">
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" name="email" class="input-control" required placeholder="user@example.com">
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" name="password" class="input-control" required placeholder="******">
+                        </div>
+                        <div class="input-group hidden" id="role-group">
+                            <label>I am a:</label>
+                            <select name="role" class="input-control">
+                                <option value="candidate">Candidate</option>
+                                <option value="recruiter">Recruiter</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-full" id="auth-submit">Login</button>
+                    </form>
+                    <p style="margin-top: 1rem; text-align: center; font-size: 0.875rem;">
+                        <span id="auth-switch-text">Don't have an account?</span>
+                        <a href="#" style="color: var(--primary);" onclick="app.toggleAuthMode()">Click here</a>
+                    </p>
+                </div>
+                <!-- Seed Data Info -->
+                <div style="margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted); background: #e2e8f0; padding: 0.5rem; border-radius: 4px;">
+                    <strong>Demo Credentials:</strong><br>
+                    Recruiter: recruiter@test.com / 123456<br>
+                    Admin: admin@test.com / 123456
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: Candidate Dashboard -->
+        <section id="view-candidate" class="view hidden">
+            <h2 class="section-title">My Applications</h2>
+            <div class="card">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 2px solid var(--border);">
+                            <th style="padding: 1rem;">Role</th>
+                            <th style="padding: 1rem;">Company</th>
+                            <th style="padding: 1rem;">Applied Date</th>
+                            <th style="padding: 1rem;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="candidate-applications-list">
+                        <!-- Rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- VIEW: Recruiter Dashboard -->
+        <section id="view-recruiter" class="view hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 class="section-title">Recruiter Dashboard</h2>
+                <button class="btn btn-primary" onclick="app.openJobModal()">+ Post New Job</button>
+            </div>
+
+            <!-- Tabs -->
+            <div style="margin-bottom: 1rem; border-bottom: 1px solid var(--border); display: flex; gap: 1rem;">
+                <button class="btn btn-outline" style="border-bottom: none; border-radius: 8px 8px 0 0;" onclick="app.switchRecruiterTab('kanban')">Pipeline (Kanban)</button>
+                <button class="btn btn-outline" style="border-bottom: none; border-radius: 8px 8px 0 0;" onclick="app.switchRecruiterTab('jobs')">Manage Jobs</button>
+            </div>
+
+            <!-- Tab: Kanban -->
+            <div id="tab-kanban" class="kanban-board">
+                <div class="kanban-column" ondrop="app.drop(event, 'Applied')" ondragover="app.allowDrop(event)">
+                    <div class="kanban-header">Applied <span id="count-Applied">0</span></div>
+                    <div id="col-Applied" class="kanban-col"></div>
+                </div>
+                <div class="kanban-column" ondrop="app.drop(event, 'Review')" ondragover="app.allowDrop(event)">
+                    <div class="kanban-header">Under Review <span id="count-Review">0</span></div>
+                    <div id="col-Review" class="kanban-col"></div>
+                </div>
+                <div class="kanban-column" ondrop="app.drop(event, 'Interview')" ondragover="app.allowDrop(event)">
+                    <div class="kanban-header">Interview <span id="count-Interview">0</span></div>
+                    <div id="col-Interview" class="kanban-col"></div>
+                </div>
+                <div class="kanban-column" ondrop="app.drop(event, 'Offer')" ondragover="app.allowDrop(event)">
+                    <div class="kanban-header">Offer <span id="count-Offer">0</span></div>
+                    <div id="col-Offer" class="kanban-col"></div>
+                </div>
+                <div class="kanban-column" ondrop="app.drop(event, 'Rejected')" ondragover="app.allowDrop(event)">
+                    <div class="kanban-header">Rejected <span id="count-Rejected">0</span></div>
+                    <div id="col-Rejected" class="kanban-col"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Manage Jobs -->
+            <div id="tab-jobs" class="hidden">
+                <div id="recruiter-jobs-list" class="grid grid-2"></div>
+            </div>
+        </section>
+
+        <!-- VIEW: Admin Dashboard -->
+        <section id="view-admin" class="view hidden">
+            <h2 class="section-title">Admin Overview</h2>
+            <div class="grid grid-4" style="margin-bottom: 2rem;">
+                <div class="card stat-card">
+                    <div class="stat-value" id="admin-total-users">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value" id="admin-total-jobs">0</div>
+                    <div class="stat-label">Active Jobs</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value" id="admin-total-apps">0</div>
+                    <div class="stat-label">Applications</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value" id="admin-hire-rate">0%</div>
+                    <div class="stat-label">Hire Rate</div>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Hiring Funnel</h3>
+                    <div id="funnel-container"></div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Recent User Registrations</h3>
+                    <ul id="admin-user-list" style="list-style: none; font-size: 0.875rem;"></ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: Job Details & Apply -->
+    <div id="modal-job" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-job-title">Job Title</h3>
+                <button class="close-modal" onclick="app.closeModals()">&times;</button>
+            </div>
+            <div id="modal-job-content"></div>
+            <div id="modal-job-actions" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                <!-- Apply button injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Create/Edit Job -->
+    <div id="modal-job-form" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Job Posting</h3>
+                <button class="close-modal" onclick="app.closeModals()">&times;</button>
+            </div>
+            <form onsubmit="app.saveJob(event)">
+                <input type="hidden" name="id" id="job-id">
+                <div class="input-group">
+                    <label>Job Title</label>
+                    <input type="text" name="title" id="job-title" class="input-control" required>
+                </div>
+                <div class="grid grid-2">
+                    <div class="input-group">
+                        <label>Location</label>
+                        <input type="text" name="location" id="job-location" class="input-control" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Salary Range</label>
+                        <input type="text" name="salary" id="job-salary" class="input-control" placeholder="$80k - $120k">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Description</label>
+                    <textarea name="description" id="job-desc" class="input-control" rows="5" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-full">Save Job</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        /**
+         * OpenHire - Simplified ATS
+         * Mock Backend Logic (LocalStorage + State)
+         */
+
+        const Utils = {
+            id: () => Math.random().toString(36).substr(2, 9),
+            storage: {
+                get: (key) => JSON.parse(localStorage.getItem(key) || 'null'),
+                set: (key, val) => localStorage.setItem(key, JSON.stringify(val))
+            },
+            toast: (msg, type = 'info') => {
+                const container = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                el.className = 'toast';
+                el.style.borderLeft = `4px solid ${type === 'error' ? 'var(--danger)' : 'var(--success)'}`;
+                el.innerText = msg;
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 3000);
+            },
+            formatDate: (dateStr) => new Date(dateStr).toLocaleDateString()
+        };
+
+        // --- Data Store & Seed ---
+        const Store = {
+            users: [],
+            jobs: [],
+            applications: [],
+            currentUser: null,
+
+            init() {
+                const storedUsers = Utils.storage.get('oh_users');
+                const storedJobs = Utils.storage.get('oh_jobs');
+                const storedApps = Utils.storage.get('oh_apps');
+
+                if (storedUsers) {
+                    this.users = storedUsers;
+                    this.jobs = storedJobs;
+                    this.applications = storedApps;
+                } else {
+                    this.seed();
+                }
+
+                // Restore Session
+                const session = Utils.storage.get('oh_session');
+                if (session) this.currentUser = session;
+            },
+
+            seed() {
+                this.users = [
+                    { id: 'admin1', name: 'System Admin', email: 'admin@test.com', password: '123', role: 'admin' },
+                    { id: 'rec1', name: 'John Recruiter', email: 'recruiter@test.com', password: '123', role: 'recruiter' },
+                    { id: 'cand1', name: 'Alice Candidate', email: 'candidate@test.com', password: '123', role: 'candidate' }
+                ];
+                this.jobs = [
+                    { id: 'j1', title: 'Frontend Engineer', location: 'Remote', type: 'Full-time', salary: '$90k - $120k', description: 'React/Vue expertise needed.', postedBy: 'rec1' },
+                    { id: 'j2', title: 'Product Manager', location: 'New York', type: 'Full-time', salary: '$110k - $140k', description: 'Lead our product vision.', postedBy: 'rec1' },
+                    { id: 'j3', title: 'UX Designer', location: 'London', type: 'Contract', salary: '$60/hr', description: 'Design amazing interfaces.', postedBy: 'rec1' }
+                ];
+                this.applications = [
+                    { id: 'a1', jobId: 'j1', candidateId: 'cand1', status: 'Applied', date: new Date().toISOString() }
+                ];
+                this.save();
+            },
+
+            save() {
+                Utils.storage.set('oh_users', this.users);
+                Utils.storage.set('oh_jobs', this.jobs);
+                Utils.storage.set('oh_apps', this.applications);
+            }
+        };
+
+        // --- Application Controller ---
+        const app = {
+            isLoginMode: true,
+
+            init() {
+                Store.init();
+                this.renderNav();
+                // Route based on auth state or default to home
+                if (Store.currentUser) {
+                    this.router(this.getDashboardRoute(Store.currentUser.role));
+                } else {
+                    this.router('home');
+                }
+            },
+
+            // --- Navigation & Routing ---
+            router(viewName) {
+                document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
+                document.getElementById(`view-${viewName}`).classList.remove('hidden');
+                
+                // Refresh data based on view
+                if (viewName === 'home') this.renderJobs();
+                if (viewName === 'candidate') this.renderCandidateApps();
+                if (viewName === 'recruiter') this.renderRecruiterDashboard();
+                if (viewName === 'admin') this.renderAdminDashboard();
+                
+                // Update active nav state
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                // simplistic active matching logic could be added here
+                window.scrollTo(0,0);
+            },
+
+            getDashboardRoute(role) {
+                if (role === 'recruiter') return 'recruiter';
+                if (role === 'admin') return 'admin';
+                return 'candidate';
+            },
+
+            renderNav() {
+                const nav = document.getElementById('nav-links');
+                nav.innerHTML = '';
+
+                const homeLink = `<a class="nav-link" onclick="app.router('home')">Jobs</a>`;
+                nav.innerHTML += homeLink;
+
+                if (Store.currentUser) {
+                    const dashRoute = this.getDashboardRoute(Store.currentUser.role);
+                    nav.innerHTML += `<a class="nav-link" onclick="app.router('${dashRoute}')">Dashboard</a>`;
+                    nav.innerHTML += `<span style="font-size:0.875rem; color:var(--text-muted)">Hi, ${Store.currentUser.name}</span>`;
+                    nav.innerHTML += `<button class="btn btn-sm btn-outline" onclick="app.logout()">Logout</button>`;
+                } else {
+                    nav.innerHTML += `<a class="nav-link" onclick="app.router('auth')">Login / Register</a>`;
+                }
+            },
+
+            // --- Authentication ---
+            toggleAuthMode() {
+                this.isLoginMode = !this.isLoginMode;
+                document.getElementById('auth-title').innerText = this.isLoginMode ? 'Welcome Back' : 'Create Account';
+                document.getElementById('auth-submit').innerText = this.isLoginMode ? 'Login' : 'Register';
+                document.getElementById('role-group').classList.toggle('hidden', this.isLoginMode);
+                document.getElementById('auth-switch-text').innerText = this.isLoginMode ? "Don't have an account?" : "Already have an account?";
+            },
+
+            handleAuth(e) {
+                e.preventDefault();
+                const form = e.target;
+                const email = form.email.value;
+                const password = form.password.value;
+                const role = form.role ? form.role.value : 'candidate';
+
+                if (this.isLoginMode) {
+                    const user = Store.users.find(u => u.email === email && u.password === password);
+                    if (user) {
+                        Store.currentUser = user;
+                        Utils.storage.set('oh_session', user);
+                        Utils.toast('Login successful');
+                        this.renderNav();
+                        this.router(this.getDashboardRoute(user.role));
+                    } else {
+                        Utils.toast('Invalid credentials', 'error');
+                    }
+                } else {
+                    // Register
+                    if (Store.users.find(u => u.email === email)) {
+                        Utils.toast('Email already exists', 'error');
+                        return;
+                    }
+                    const newUser = { id: Utils.id(), name: email.split('@')[0], email, password, role };
+                    Store.users.push(newUser);
+                    Store.save();
+                    Store.currentUser = newUser;
+                    Utils.storage.set('oh_session', newUser);
+                    Utils.toast('Account created');
+                    this.renderNav();
+                    this.router(this.getDashboardRoute(role));
+                }
+            },
+
+            logout() {
+                Store.currentUser = null;
+                localStorage.removeItem('oh_session');
+                this.renderNav();
+                this.router('home');
+                Utils.toast('Logged out');
+            },
+
+            // --- Public Job Portal ---
+            renderJobs() {
+                const list = document.getElementById('job-list');
+                const search = document.getElementById('search-input').value.toLowerCase();
+                const loc = document.getElementById('filter-location').value;
+
+                list.innerHTML = '';
+
+                const filtered = Store.jobs.filter(j => {
+                    const matchSearch = j.title.toLowerCase().includes(search) || j.description.toLowerCase().includes(search);
+                    const matchLoc = loc === '' || j.location.toLowerCase().includes(loc.toLowerCase());
+                    return matchSearch && matchLoc;
+                });
+
+                if (filtered.length === 0) {
+                    list.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No jobs found.</div>`;
+                    return;
+                }
+
+                filtered.forEach(job => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style.marginBottom = '0';
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:start;">
+                            <div>
+                                <h3 style="font-size:1.1rem; font-weight:600; margin-bottom:0.25rem;">${job.title}</h3>
+                                <div style="font-size:0.875rem; color:var(--text-muted); margin-bottom:0.5rem;">
+                                    ${job.location} &bull; ${job.type || 'Full-time'}
+                                </div>
+                            </div>
+                            <span class="badge badge-remote">${job.salary}</span>
+                        </div>
+                        <button class="btn btn-outline btn-sm w-full" onclick="app.openJobDetail('${job.id}')">View Details</button>
+                    `;
+                    list.appendChild(card);
+                });
+            },
+
+            openJobDetail(jobId) {
+                const job = Store.jobs.find(j => j.id === jobId);
+                if (!job) return;
+
+                document.getElementById('modal-job-title').innerText = job.title;
+                document.getElementById('modal-job-content').innerHTML = `
+                    <div style="margin-bottom:1rem;">
+                        <span class="badge badge-remote">${job.location}</span>
+                        <span class="badge badge-fulltime">${job.salary}</span>
+                    </div>
+                    <h4 style="margin-bottom:0.5rem;">Description</h4>
+                    <p style="color:var(--text-muted); line-height:1.6;">${job.description}</p>
+                `;
+
+                const actionDiv = document.getElementById('modal-job-actions');
+                
+                if (Store.currentUser) {
+                    // Check if already applied
+                    const applied = Store.applications.find(a => a.jobId === jobId && a.candidateId === Store.currentUser.id);
+                    if (applied) {
+                        actionDiv.innerHTML = `<button class="btn btn-success w-full" disabled>Applied on ${Utils.formatDate(applied.date)}</button>`;
+                    } else {
+                        actionDiv.innerHTML = `
+                            <form onsubmit="app.applyToJob(event, '${jobId}')">
+                                <div class="input-group">
+                                    <label>Upload Resume (PDF)</label>
+                                    <input type="file" accept=".pdf" class="input-control" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-full">Apply Now</button>
+                            </form>
+                        `;
+                    }
+                } else {
+                    actionDiv.innerHTML = `<button class="btn btn-primary w-full" onclick="app.closeModals(); app.router('auth')">Login to Apply</button>`;
+                }
+
+                document.getElementById('modal-job').classList.add('open');
+            },
+
+            applyToJob(e, jobId) {
+                e.preventDefault();
+                // In a real app, handle file upload here. We mock it.
+                const newApp = {
+                    id: Utils.id(),
+                    jobId: jobId,
+                    candidateId: Store.currentUser.id,
+                    status: 'Applied',
+                    date: new Date().toISOString()
+                };
+                Store.applications.push(newApp);
+                Store.save();
+                Utils.toast('Application submitted successfully!');
+                this.closeModals();
+                this.renderJobs(); // update list if needed
+            },
+
+            // --- Candidate Dashboard ---
+            renderCandidateApps() {
+                const list = document.getElementById('candidate-applications-list');
+                list.innerHTML = '';
+                
+                const myApps = Store.applications.filter(a => a.candidateId === Store.currentUser.id);
+                
+                if (myApps.length === 0) {
+                    list.innerHTML = `<tr><td colspan="4" style="padding:1rem; text-align:center;">You haven't applied to any jobs yet.</td></tr>`;
+                    return;
+                }
+
+                myApps.forEach(app => {
+                    const job = Store.jobs.find(j => j.id === app.jobId);
+                    let statusColor = 'var(--secondary)';
+                    if(app.status === 'Interview') statusColor = 'var(--warning)';
+                    if(app.status === 'Offer') statusColor = 'var(--success)';
+                    if(app.status === 'Rejected') statusColor = 'var(--danger)';
+
+                    const tr = document.createElement('tr');
+                    tr.style.borderBottom = '1px solid var(--border)';
+                    tr.innerHTML = `
+                        <td style="padding:1rem; font-weight:500;">${job ? job.title : 'Unknown Job'}</td>
+                        <td style="padding:1rem;">OpenHire Inc.</td>
+                        <td style="padding:1rem; color:var(--text-muted);">${Utils.formatDate(app.date)}</td>
+                        <td style="padding:1rem;"><span class="badge" style="background:${statusColor}20; color:${statusColor}">${app.status}</span></td>
+                    `;
+                    list.appendChild(tr);
+                });
+            },
+
+            // --- Recruiter Dashboard ---
+            switchRecruiterTab(tab) {
+                if (tab === 'kanban') {
+                    document.getElementById('tab-kanban').classList.remove('hidden');
+                    document.getElementById('tab-jobs').classList.add('hidden');
+                    this.renderKanban();
+                } else {
+                    document.getElementById('tab-kanban').classList.add('hidden');
+                    document.getElementById('tab-jobs').classList.remove('hidden');
+                    this.renderRecruiterJobs();
+                }
+            },
+
+            renderRecruiterDashboard() {
+                // Default tab
+                this.switchRecruiterTab('kanban');
+            },
+
+            // Kanban Logic
+            renderKanban() {
+                // Clear columns
+                ['Applied', 'Review', 'Interview', 'Offer', 'Rejected'].forEach(status => {
+                    document.getElementById(`col-${status}`).innerHTML = '';
+                    document.getElementById(`count-${status}`).innerText = '0';
+                });
+
+                const applications = Store.applications; // Recruiter sees all for this simplified demo
+
+                applications.forEach(appItem => {
+                    const job = Store.jobs.find(j => j.id === appItem.jobId);
+                    const candidate = Store.users.find(u => u.id === appItem.candidateId);
+                    
+                    if(!job || !candidate) return;
+
+                    const card = document.createElement('div');
+                    card.className = `kanban-card status-${appItem.status}`;
+                    card.draggable = true;
+                    card.id = appItem.id;
+                    card.ondragstart = (e) => app.drag(e);
+                    
+                    card.innerHTML = `
+                        <div style="font-weight:600; margin-bottom:0.25rem;">${candidate.name}</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">${job.title}</div>
+                        <div style="font-size:0.7rem; margin-top:0.5rem; color:var(--text-muted);">Applied: ${Utils.formatDate(appItem.date)}</div>
+                    `;
+
+                    const col = document.getElementById(`col-${appItem.status}`);
+                    if(col) col.appendChild(card);
+                });
+
+                // Update counts
+                ['Applied', 'Review', 'Interview', 'Offer', 'Rejected'].forEach(status => {
+                    const count = applications.filter(a => a.status === status).length;
+                    document.getElementById(`count-${status}`).innerText = count;
+                });
+            },
+
+            drag(ev) {
+                ev.dataTransfer.setData("text", ev.target.id);
+            },
+
+            allowDrop(ev) {
+                ev.preventDefault();
+            },
+
+            drop(ev, newStatus) {
+                ev.preventDefault();
+                const appId = ev.dataTransfer.getData("text");
+                const application = Store.applications.find(a => a.id === appId);
+                
+                if (application && application.status !== newStatus) {
+                    application.status = newStatus;
+                    Store.save();
+                    Utils.toast(`Moved to ${newStatus}`);
+                    this.renderKanban();
+                }
+            },
+
+            // Job Management Logic
+            renderRecruiterJobs() {
+                const list = document.getElementById('recruiter-jobs-list');
+                list.innerHTML = '';
+                
+                // In a real app, filter by postedBy. Here we show all for demo visibility if logged in as recruiter.
+                const jobs = Store.jobs; 
+
+                jobs.forEach(job => {
+                    const div = document.createElement('div');
+                    div.className = 'card';
+                    div.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+                            <h3 style="font-weight:600;">${job.title}</h3>
+                            <button class="btn btn-sm btn-outline" onclick="app.deleteJob('${job.id}')" style="color:var(--danger); border-color:var(--danger);">Delete</button>
+                        </div>
+                        <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:0.5rem;">${job.location}</p>
+                        <button class="btn btn-sm btn-outline" onclick="app.openJobModal('${job.id}')">Edit</button>
+                    `;
+                    list.appendChild(div);
+                });
+            },
+
+            openJobModal(jobId = null) {
+                const modal = document.getElementById('modal-job-form');
+                const titleInput = document.getElementById('job-title');
+                const locInput = document.getElementById('job-location');
+                const salaryInput = document.getElementById('job-salary');
+                const descInput = document.getElementById('job-desc');
+                const idInput = document.getElementById('job-id');
+
+                if (jobId) {
+                    const job = Store.jobs.find(j => j.id === jobId);
+                    titleInput.value = job.title;
+                    locInput.value = job.location;
+                    salaryInput.value = job.salary;
+                    descInput.value = job.description;
+                    idInput.value = job.id;
+                } else {
+                    titleInput.value = '';
+                    locInput.value = '';
+                    salaryInput.value = '';
+                    descInput.value = '';
+                    idInput.value = '';
+                }
+                modal.classList.add('open');
+            },
+
+            saveJob(e) {
+                e.preventDefault();
+                const id = document.getElementById('job-id').value;
+                const jobData = {
+                    title: document.getElementById('job-title').value,
+                    location: document.getElementById('job-location').value,
+                    salary: document.getElementById('job-salary').value,
+                    description: document.getElementById('job-desc').value,
+                };
+
+                if (id) {
+                    // Edit
+                    const index = Store.jobs.findIndex(j => j.id === id);
+                    Store.jobs[index] = { ...Store.jobs[index], ...jobData };
+                    Utils.toast('Job updated');
+                } else {
+                    // Create
+                    Store.jobs.push({
+                        id: Utils.id(),
+                        ...jobData,
+                        postedBy: Store.currentUser.id,
+                        type: 'Full-time' // default
+                    });
+                    Utils.toast('Job created');
+                }
+                Store.save();
+                this.closeModals();
+                this.renderRecruiterJobs();
+            },
+
+            deleteJob(id) {
+                if(confirm('Are you sure? This will also delete associated applications.')) {
+                    Store.jobs = Store.jobs.filter(j => j.id !== id);
+                    Store.applications = Store.applications.filter(a => a.jobId !== id);
+                    Store.save();
+                    this.renderRecruiterJobs();
+                    Utils.toast('Job deleted');
+                }
+            },
+
+            // --- Admin Dashboard ---
+            renderAdminDashboard() {
+                // Stats
+                document.getElementById('admin-total-users').innerText = Store.users.length;
+                document.getElementById('admin-total-jobs').innerText = Store.jobs.length;
+                document.getElementById('admin-total-apps').innerText = Store.applications.length;
+                
+                const offers = Store.applications.filter(a => a.status === 'Offer').length;
+                const total = Store.applications.length;
+                const rate = total === 0 ? 0 : Math.round((offers / total) * 100);
+                document.getElementById('admin-hire-rate').innerText = `${rate}%`;
+
+                // Funnel
+                const statuses = ['Applied', 'Review', 'Interview', 'Offer', 'Rejected'];
+                const funnelContainer = document.getElementById('funnel-container');
+                funnelContainer.innerHTML = '';
+                
+                // Find max for scaling
+                const counts = statuses.map(s => Store.applications.filter(a => a.status === s).length);
+                const max = Math.max(...counts, 1); // avoid divide by zero
+
+                statuses.forEach((status, idx) => {
+                    const count = counts[idx];
+                    const width = (count / max) * 100;
+                    const color = status === 'Rejected' ? 'var(--danger)' : 'var(--primary)';
+                    
+                    funnelContainer.innerHTML += `
+                        <div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:2px;">
+                                <span>${status}</span>
+                                <span>${count}</span>
+                            </div>
+                            <div class="funnel-bar">
+                                <div class="funnel-fill" style="width:${width}%; background:${color};"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Users
+                const ul = document.getElementById('admin-user-list');
+                ul.innerHTML = '';
+                Store.users.slice(-5).reverse().forEach(u => {
+                    ul.innerHTML += `<li style="padding:0.5rem 0; border-bottom:1px solid var(--border);">${u.name} (${u.role}) - ${u.email}</li>`;
+                });
+            },
+
+            // --- Utilities ---
+            closeModals() {
+                document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('open'));
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+            
+            // Close modal on outside click
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) app.closeModals();
+                });
+            });
+        });
+
+    </script>
+</body>
+</html>
