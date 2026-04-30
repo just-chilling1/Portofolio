@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desserts & Drinks | Pizza88 Egypt</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           CSS VARIABLES (Consistent)
+           ========================================= */
+        :root {
+            --bg-color: #050505;
+            --bg-secondary: #121212;
+            --text-main: #f5f5f5;
+            --text-muted: #a0a0a0;
+            --accent-color: #D32F2F;
+            --gold-accent: #C5A059;
+            --card-bg: #1a1a1a;
+            --border-color: #333;
+            --nav-height: 80px;
+            --transition-speed: 0.3s;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #ffffff;
+            --bg-secondary: #f4f4f4;
+            --text-main: #1a1a1a;
+            --text-muted: #555555;
+            --accent-color: #D32F2F;
+            --gold-accent: #8a703a;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+        }
+
+        /* =========================================
+           RESET & BASE
+           ========================================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            overflow-x: hidden;
+            line-height: 1.6;
+            scroll-padding-top: 140px; 
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 0.02em; }
+        a { text-decoration: none; color: inherit; transition: color 0.3s ease; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        /* =========================================
+           FIXED NAVBAR
+           ========================================= */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--nav-height);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            background-color: #000000; 
+            border-bottom: 1px solid #222;
+            z-index: 1000;
+        }
+
+        .logo-container { height: 55px; display: flex; align-items: center; }
+        .logo-img { height: 100%; width: auto; object-fit: contain; }
+
+        .nav-links { display: flex; gap: 30px; }
+        .nav-link {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffffff !important;
+            opacity: 0.7;
+        }
+        .nav-link:hover, .nav-link.active { opacity: 1; color: var(--accent-color) !important; }
+
+        .nav-controls { display: flex; align-items: center; gap: 15px; }
+        
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #ffffff !important;
+            width: 35px; height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+        .theme-toggle:hover { border-color: var(--accent-color); color: var(--accent-color) !important; }
+
+        .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 5px; }
+        .bar { width: 25px; height: 2px; background-color: #ffffff !important; }
+
+        /* =========================================
+           PAGE HEADER & SEARCH
+           ========================================= */
+        .page-header {
+            margin-top: var(--nav-height);
+            padding: 60px 5% 40px;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: var(--text-main);
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            background-color: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        .search-input:focus {
+            border-color: var(--accent-color);
+            background-color: rgba(255,255,255,0.1);
+        }
+        .search-input::placeholder { color: var(--text-muted); font-style: italic; }
+
+        /* =========================================
+           CATEGORY NAV (Sticky)
+           ========================================= */
+        .category-nav {
+            position: sticky;
+            top: var(--nav-height);
+            background-color: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 900;
+            padding: 15px 0;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .category-list {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            min-width: max-content;
+            padding: 0 5%;
+        }
+
+        .cat-link {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            transition: 0.3s;
+            position: relative;
+        }
+        .cat-link:hover, .cat-link.active { color: var(--accent-color); }
+        .cat-link::after {
+            content: ''; position: absolute; width: 0; height: 2px; bottom: -5px; left: 0;
+            background-color: var(--accent-color); transition: width 0.3s;
+        }
+        .cat-link:hover::after, .cat-link.active::after { width: 100%; }
+
+        /* =========================================
+           MENU DISPLAY GRID & SECTIONS
+           ========================================= */
+        .menu-container {
+            padding: 40px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .category-section { margin-bottom: 80px; transition: opacity 0.5s ease; }
+        .category-section.hidden { display: none; }
+
+        .section-title {
+            font-size: 2rem;
+            color: var(--text-main);
+            margin-bottom: 30px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .menu-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Special styling for Cake of the Week */
+        .menu-item.featured {
+            border: 1px solid var(--gold-accent);
+            box-shadow: 0 0 15px rgba(197, 160, 89, 0.1);
+        }
+
+        .item-image {
+            height: 200px;
+            width: 100%;
+            background-color: #222;
+            position: relative;
+        }
+        .item-image img {
+            width: 100%; height: 100%; object-fit: cover; opacity: 0.9;
+        }
+
+        .weekly-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--gold-accent);
+            color: #000;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 2px;
+            z-index: 2;
+        }
+
+        .item-details { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .item-title {
+            font-size: 1.25rem;
+            color: var(--text-main);
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .item-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+
+        /* =========================================
+           PRICE LIST
+           ========================================= */
+        .price-list {
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .price-row:last-child { margin-bottom: 0; }
+
+        .option-name { opacity: 0.8; font-weight: 500; }
+        .price-val { font-weight: 700; color: var(--text-main); }
+        .featured .price-val { color: var(--gold-accent); }
+
+        /* No Results Message */
+        .no-results {
+            text-align: center;
+            width: 100%;
+            color: var(--text-muted);
+            padding: 50px;
+            font-size: 1.2rem;
+            display: none;
+        }
+
+        /* =========================================
+           FOOTER
+           ========================================= */
+        footer {
+            background-color: #000;
+            color: #666;
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid #222;
+            margin-top: 60px;
+        }
+        .footer-logo { height: 60px; margin-bottom: 20px; filter: brightness(0) invert(1); }
+
+        /* =========================================
+           RESPONSIVE
+           ========================================= */
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed; top: var(--nav-height); right: -100%; width: 100%;
+                height: calc(100vh - var(--nav-height)); background-color: #000;
+                flex-direction: column; align-items: center; padding-top: 40px;
+                transition: 0.3s;
+            }
+            .nav-links.active { right: 0; }
+            .hamburger { display: flex; }
+            .page-header h1 { font-size: 2rem; }
+            .category-list { justify-content: flex-start; padding-left: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fixed Navbar -->
+    <header class="navbar">
+        <div class="logo-container">
+            <img src="logo-web.png" alt="Pizza88 Logo" class="logo-img">
+        </div>
+
+        <nav>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="pizza.html" class="nav-link">Pizza</a></li>
+                <li><a href="appetizers.html" class="nav-link">Appetizers</a></li>
+                <li><a href="Desserts.html" class="nav-link active">Desserts</a></li>
+                <li><a href="Locations.html" class="nav-link">Locations</a></li>
+            </ul>
+        </nav>
+
+        <div class="nav-controls">
+            <button class="theme-toggle" id="themeToggle">☀</button>
+            <div class="hamburger" id="hamburger">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Header with Search -->
+    <div class="page-header">
+        <h1>Desserts & Drinks</h1>
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search for desserts or drinks...">
+        </div>
+    </div>
+
+    <!-- Sticky Category Navigation -->
+    <div class="category-nav">
+        <ul class="category-list">
+            <li><a href="#desserts" class="cat-link">Desserts</a></li>
+        </ul>
+    </div>
+
+    <!-- Menu Container -->
+    <main class="menu-container">
+        
+        <div id="noResults" class="no-results">No items found matching your search.</div>
+
+        <!-- 1. DESSERTS SECTION -->
+        <section id="desserts" class="category-section">
+            <h2 class="section-title">Sweet Endings</h2>
+            <div class="menu-grid">
+
+                <!-- Chocolate Fudge Cake -->
+                <div class="menu-item">
+                    <div class="item-image">
+                        <img src="Chocolate-Fudge-Cake-300x300.png" alt="Chocolate Fudge Cake">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-header">
+                            <span class="item-title">Chocolate Fudge Cake</span>
+                        </div>
+                        <p class="item-desc">Rich, dense chocolate cake layered with our signature fudge ganache.</p>
+                        
+                        <div class="price-list">
+                            <div class="price-row">
+                                <span class="option-name">Slice</span> <span class="price-val">EGP 85</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Classic Cheesecake -->
+                <div class="menu-item">
+                    <div class="item-image">
+                        <img src="Classic-Cheesecake-300x300.png" alt="Classic Cheesecake">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-header">
+                            <span class="item-title">Classic Cheesecake</span>
+                        </div>
+                        <p class="item-desc">New York style cheesecake with a buttery graham cracker crust.</p>
+                        
+                        <div class="price-list">
+                            <div class="price-row">
+                                <span class="option-name">Slice</span> <span class="price-val">EGP 90</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cake of the Week -->
+                <div class="menu-item featured">
+                    <div class="weekly-badge">Chef's Choice</div>
+                    <div class="item-image">
+                        <img src="Red-velvet.jpg" alt="Cake of the Week">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-header">
+                            <span class="item-title">Cake of the Week</span>
+                        </div>
+                        <p class="item-desc">This week's special: Red Velvet with cream cheese frosting.</p>
+                        
+                        <div class="price-list">
+                            <div class="price-row">
+                                <span class="option-name">Slice</span> <span class="price-val">EGP 100</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cinnamon Sticks -->
+                <div class="menu-item">
+                    <div class="item-image">
+                        <img src="WhatsApp_Image_20250603_a638845543993948381__1_-removebg-preview__1_-removebg-preview-300x300.png" alt="Cinnamon Sticks">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-header">
+                            <span class="item-title">Cinnamon Sticks</span>
+                        </div>
+                        <p class="item-desc">Sweet dough sticks dusted with cinnamon sugar, served with vanilla dip.</p>
+                        
+                        <div class="price-list">
+                            <div class="price-row">
+                                <span class="option-name">6 Pieces</span> <span class="price-val">EGP 60</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="option-name">12 Pieces</span> <span class="price-val">EGP 110</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 2. BEVERAGES SECTION
+        <section id="beverages" class="category-section">
+            <h2 class="section-title">Beverages</h2>
+            <div class="menu-grid">
+
+                Water 
+                <div class="menu-item">
+                    <div class="item-image">
+                        <img src="" alt="Water">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-header">
+                            <span class="item-title">Mineral Water</span>
+                        </div>
+                        <p class="item-desc">Pure, refreshing mineral water.</p>
+                        
+                        <div class="price-list">
+                            <div class="price-row">
+                                <span class="option-name">500ml</span> <span class="price-val">EGP 15</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="option-name">1.5L</span> <span class="price-val">EGP 25</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>-->
+
+                <!-- Soda 
+                <div class="menu-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/soda/400/300?grayscale" alt="Soda">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-header">
+                            <span class="item-title">Soft Drinks</span>
+                        </div>
+                        <p class="item-desc">Choose from Cola, Diet Cola, Sprite, or Fanta.</p>
+                        
+                        <div class="price-list">
+                            <div class="price-row">
+                                <span class="option-name">330ml Can</span> <span class="price-val">EGP 20</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="option-name">500ml Bottle</span> <span class="price-val">EGP 30</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>-->
+
+                <!-- Iced Tea 
+                <div class="menu-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/icetea/400/300?grayscale" alt="Iced Tea">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-header">
+                            <span class="item-title">Fresh Iced Tea</span>
+                        </div>
+                        <p class="item-desc">Brewed fresh daily, served with a slice of lemon.</p>
+                        
+                        <div class="price-list">
+                            <div class="price-row">
+                                <span class="option-name">Regular</span> <span class="price-val">EGP 40</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="option-name">Large</span> <span class="price-val">EGP 55</span>
+                            </div>
+                        </div>
+                    </div>
+                </div> -->
+
+                 <!-- Fresh Juice 
+                 <div class="menu-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/orangejuice/400/300?grayscale" alt="Fresh Juice">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-header">
+                            <span class="item-title">Fresh Orange Juice</span>
+                        </div>
+                        <p class="item-desc">100% natural orange juice, squeezed to order.</p>
+                        
+                        <div class="price-list">
+                            <div class="price-row">
+                                <span class="option-name">Glass</span> <span class="price-val">EGP 60</span>
+                            </div>
+                        </div>
+                    </div>
+                </div> -->
+
+            </div>
+        </section>
+
+    </main>
+
+     <footer>
+        <img src="logo-web.png" alt="Logo" class="footer-logo">
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 1. Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        themeToggle.textContent = savedTheme === 'dark' ? '☀' : '🌙';
+
+        themeToggle.addEventListener('click', () => {
+            const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeToggle.textContent = newTheme === 'dark' ? '☀' : '🌙';
+        });
+
+        // 2. Mobile Menu
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const bars = hamburger.querySelectorAll('.bar');
+            if(navLinks.classList.contains('active')) {
+                bars[0].style.transform = 'rotate(45deg) translate(5px, 6px)';
+                bars[1].style.opacity = '0';
+                bars[2].style.transform = 'rotate(-45deg) translate(5px, -6px)';
+            } else {
+                bars[0].style.transform = 'none'; bars[1].style.opacity = '1'; bars[2].style.transform = 'none';
+            }
+        });
+
+        // 3. Search Functionality
+        const searchInput = document.getElementById('searchInput');
+        const menuItems = document.querySelectorAll('.menu-item');
+        const noResults = document.getElementById('noResults');
+        const sections = document.querySelectorAll('.category-section');
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            let hasResults = false;
+
+            menuItems.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(term)) {
+                    item.style.display = 'flex';
+                    hasResults = true;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            if (!hasResults) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+
+            if (term.length > 0) {
+                // Optional: Hide empty sections
+            } else {
+                menuItems.forEach(item => item.style.display = 'flex');
+            }
+        });
+
+        // 4. Highlight Active Category Link on Scroll
+        const catLinks = document.querySelectorAll('.cat-link');
+        
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            catLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>

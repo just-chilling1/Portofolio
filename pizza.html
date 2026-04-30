@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pizza Menu | Pizza88 Egypt</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* =========================================
+           CSS VARIABLES
+           ========================================= */
+      :root {
+        --bg-color: #050505;
+        --bg-secondary: #121212;
+        --text-main: #f5f5f5;
+        --text-muted: #a0a0a0;
+        --accent-color: #d32f2f;
+        --gold-accent: #c5a059;
+        --card-bg: #1a1a1a;
+        --border-color: #333;
+        --nav-height: 80px;
+        --transition-speed: 0.3s;
+      }
+
+      [data-theme="light"] {
+        --bg-color: #ffffff;
+        --bg-secondary: #f4f4f4;
+        --text-main: #1a1a1a;
+        --text-muted: #555555;
+        --accent-color: #d32f2f;
+        --gold-accent: #8a703a;
+        --card-bg: #ffffff;
+        --border-color: #e0e0e0;
+      }
+
+      /* =========================================
+           RESET & BASE
+           ========================================= */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Montserrat", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        transition:
+          background-color var(--transition-speed),
+          color var(--transition-speed);
+        overflow-x: hidden;
+        line-height: 1.6;
+        /* Offset for sticky nav */
+        scroll-padding-top: 140px;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+        transition: color 0.3s ease;
+      }
+      ul {
+        list-style: none;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+
+      /* =========================================
+           FIXED NAVBAR
+           ========================================= */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: var(--nav-height);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 5%;
+        background-color: #000000;
+        border-bottom: 1px solid #222;
+        z-index: 1000;
+      }
+
+      .logo-container {
+        height: 55px;
+        display: flex;
+        align-items: center;
+      }
+      .logo-img {
+        height: 100%;
+        width: auto;
+        object-fit: contain;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 30px;
+      }
+      .nav-link {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #ffffff !important;
+        opacity: 0.7;
+      }
+      .nav-link:hover,
+      .nav-link.active {
+        opacity: 1;
+        color: var(--accent-color) !important;
+      }
+
+      .nav-controls {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .theme-toggle {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff !important;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+      }
+      .theme-toggle:hover {
+        border-color: var(--accent-color);
+        color: var(--accent-color) !important;
+      }
+
+      .hamburger {
+        display: none;
+        cursor: pointer;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .bar {
+        width: 25px;
+        height: 2px;
+        background-color: #ffffff !important;
+      }
+
+      /* =========================================
+           PAGE HEADER & SEARCH
+           ========================================= */
+      .page-header {
+        margin-top: var(--nav-height);
+        padding: 60px 5% 40px;
+        background-color: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-color);
+        text-align: center;
+      }
+
+      .page-header h1 {
+        font-size: 2.5rem;
+        color: var(--text-main);
+        margin-bottom: 20px;
+      }
+
+      .search-container {
+        max-width: 600px;
+        margin: 0 auto;
+        position: relative;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 15px 20px;
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+        border-radius: 50px;
+        color: var(--text-main);
+        font-size: 1rem;
+        font-family: "Montserrat", sans-serif;
+        outline: none;
+        transition: border-color 0.3s ease;
+      }
+
+      .search-input:focus {
+        border-color: var(--accent-color);
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .search-input::placeholder {
+        color: var(--text-muted);
+        font-style: italic;
+      }
+
+      /* =========================================
+           CATEGORY NAV (Sticky)
+           ========================================= */
+      .category-nav {
+        position: sticky;
+        top: var(--nav-height);
+        background-color: rgba(0, 0, 0, 0.9);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-color);
+        z-index: 900;
+        padding: 15px 0;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .category-list {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        min-width: max-content;
+        padding: 0 5%;
+      }
+
+      .cat-link {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--text-muted);
+        transition: 0.3s;
+        position: relative;
+      }
+
+      .cat-link:hover,
+      .cat-link.active {
+        color: var(--accent-color);
+      }
+
+      .cat-link::after {
+        content: "";
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -5px;
+        left: 0;
+        background-color: var(--accent-color);
+        transition: width 0.3s;
+      }
+      .cat-link:hover::after,
+      .cat-link.active::after {
+        width: 100%;
+      }
+
+      /* =========================================
+           MENU DISPLAY GRID & SECTIONS
+           ========================================= */
+      .menu-container {
+        padding: 40px 5%;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .category-section {
+        margin-bottom: 80px;
+        transition: opacity 0.5s ease;
+      }
+
+      .category-section.hidden {
+        display: none;
+      }
+
+      .section-title {
+        font-size: 2rem;
+        color: var(--text-main);
+        margin-bottom: 30px;
+        border-left: 4px solid var(--accent-color);
+        padding-left: 15px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 30px;
+      }
+
+      .menu-item {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .item-image {
+        height: 180px;
+        width: 100%;
+        background-color: #222;
+      }
+
+      .item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.9;
+      }
+
+      .item-details {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 10px;
+      }
+
+      .item-title {
+        font-size: 1.25rem;
+        color: var(--text-main);
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .badge {
+        font-size: 0.65rem;
+        padding: 2px 6px;
+        border: 1px solid #4caf50;
+        color: #4caf50;
+        border-radius: 3px;
+        text-transform: uppercase;
+        font-weight: 700;
+        white-space: nowrap;
+        margin-left: 10px;
+      }
+
+      .item-desc {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 15px;
+        flex-grow: 1;
+      }
+
+      /* =========================================
+           NEW PRICE LAYOUT (Two Columns)
+           ========================================= */
+      .price-grid-wrapper {
+        display: flex;
+        gap: 15px;
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .price-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .price-col-header {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+
+      .price-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        margin-bottom: 4px;
+      }
+
+      .price-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .price-val {
+        font-weight: 700;
+        color: var(--text-main);
+      }
+
+      .stuffed-highlight .price-val {
+        color: var(--gold-accent);
+        font-size: 0.95rem; /* Slightly larger for emphasis */
+      }
+
+      /* Center align the stuffed price if it's a single entry to look balanced */
+      .stuffed-highlight .price-row {
+        justify-content: flex-end;
+      }
+
+      /* No Results Message */
+      .no-results {
+        text-align: center;
+        width: 100%;
+        color: var(--text-muted);
+        padding: 50px;
+        font-size: 1.2rem;
+        display: none;
+      }
+
+      /* =========================================
+           FOOTER
+           ========================================= */
+        footer {
+            background-color: #000;
+            color: #666;
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid #222;
+            margin-top: 60px;
+        }
+        .footer-logo { height: 60px; margin-bottom: 20px; filter: brightness(0) invert(1); }
+
+      /* =========================================
+           RESPONSIVE
+           ========================================= */
+      @media (max-width: 768px) {
+        .nav-links {
+          position: fixed;
+          top: var(--nav-height);
+          right: -100%;
+          width: 100%;
+          height: calc(100vh - var(--nav-height));
+          background-color: #000;
+          flex-direction: column;
+          align-items: center;
+          padding-top: 40px;
+          transition: 0.3s;
+        }
+        .nav-links.active {
+          right: 0;
+        }
+        .hamburger {
+          display: flex;
+        }
+        .page-header h1 {
+          font-size: 2rem;
+        }
+        .category-list {
+          justify-content: flex-start;
+          padding-left: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Fixed Navbar -->
+    <header class="navbar">
+      <div class="logo-container">
+        <img
+          src="logo-web.png"
+          alt="Pizza88 Logo"
+          class="logo-img"
+        />
+      </div>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="pizza.html" class="nav-link active">Pizza</a></li>
+          <li><a href="Appetizers.html" class="nav-link">Appetizers</a></li>
+          <li><a href="Desserts.html" class="nav-link">Desserts</a></li>
+          <li><a href="Locations.html" class="nav-link">Locations</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <button class="theme-toggle" id="themeToggle">☀</button>
+        <div class="hamburger" id="hamburger">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Header with Search -->
+    <div class="page-header">
+      <h1>Pizza Menu</h1>
+      <div class="search-container">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search for pizza..."
+        />
+      </div>
+    </div>
+
+    <!-- Sticky Category Navigation -->
+    <div class="category-nav">
+      <ul class="category-list">
+        <li><a href="#meat" class="cat-link">Meat</a></li>
+        <li><a href="#vegetables" class="cat-link">Vegetables</a></li>
+        <li><a href="#chicken" class="cat-link">Chicken</a></li>
+        <li><a href="#seafood" class="cat-link">Seafood</a></li>
+      </ul>
+    </div>
+
+    <!-- Menu Container -->
+    <main class="menu-container">
+      <div id="noResults" class="no-results">
+        No pizzas found matching your search.
+      </div>
+
+      <!-- 1. MEAT SECTION -->
+      <section id="meat" class="category-section">
+        <h2 class="section-title">Meat Lovers</h2>
+        <div class="menu-grid">
+          <!-- Pepperoni -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="peproni-300x300.png"
+                alt="Pepperoni"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">Pepperoni</span>
+              </div>
+              <p class="item-desc">
+                Classic spicy pepperoni slices generously topped with mozzarella
+                cheese.
+              </p>
+
+              <!-- NEW PRICE LAYOUT -->
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 210</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 280</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 265</span></div>
+                  <div class="price-row"><span>EGP 340</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 88's Meat Deluxe -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="png-1-300x300.png"
+                alt="88's Meat Deluxe"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">’88’s Meat Deluxe</span>
+              </div>
+              <p class="item-desc">
+                Beef pepperoni, ground beef, Italian sausage, smoked bacon.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 300</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 380</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 430</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smoked Out -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="smoked-out-300x300.png"
+                alt="Smoked Out"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">Smoked Out</span>
+              </div>
+              <p class="item-desc">
+                Smoked beef, chicken, turkey, onions, mushrooms on smoky BBQ.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 320</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 400</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 460</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. VEGETABLES SECTION -->
+      <section id="vegetables" class="category-section">
+        <h2 class="section-title">Vegetables & Cheese</h2>
+        <div class="menu-grid">
+          <!-- Margherita -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="margerita-300x300.png"
+                alt="Margherita"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">Margherita</span>
+                <span class="badge">Veg</span>
+              </div>
+              <p class="item-desc">
+                San Marzano tomato sauce, fresh mozzarella, basil, extra virgin
+                olive oil.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 180</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 240</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 290</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Veggie -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="veggi-300x300.png"
+                alt="Veggie"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">Veggie</span>
+                <span class="badge">Veg</span>
+              </div>
+              <p class="item-desc">
+                Bell peppers, mushrooms, black olives, onions, and sweet corn.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 200</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 260</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 310</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cheese Lovers -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="cheese-lover-300x300.png"
+                alt="Cheese Lovers"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">Cheese Lovers</span>
+                <span class="badge">Veg</span>
+              </div>
+              <p class="item-desc">
+                Mozzarella, cheddar, parmesan, and gouda blend.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 220</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 290</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 340</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CHICKEN SECTION -->
+      <section id="chicken" class="category-section">
+        <h2 class="section-title">Chicken Specialties</h2>
+        <div class="menu-grid">
+          <!-- BBQ Chicken -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="BBQ-chicken-300x300.png"
+                alt="BBQ Chicken"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">BBQ Chicken</span>
+              </div>
+              <p class="item-desc">
+                Grilled chicken breast, red onions, cilantro, smoky BBQ sauce.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 230</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 300</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 350</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ranch Twist -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="ranch-twist-300x300.png"
+                alt="Ranch Twist"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">Ranch Twist</span>
+              </div>
+              <p class="item-desc">
+                Creamy ranch sauce base, grilled chicken, bacon, tomatoes.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 230</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 300</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 350</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chicken Ranch -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="chicke-ranch-300x300.png"
+                alt="Chicken Ranch"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">Chicken Ranch</span>
+              </div>
+              <p class="item-desc">
+                Marinated chicken breast, mushrooms, creamy ranch dressing.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 240</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 310</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 360</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 88's Chicken Deluxe -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="88-dulex-chicken-300x300.png"
+                alt="88's Chicken Deluxe"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">’88’s Chicken Deluxe</span>
+              </div>
+              <p class="item-desc">
+                Chicken breast, beef pepperoni, mushrooms, green peppers,
+                onions.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 280</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 360</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 410</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SEAFOOD SECTION -->
+      <section id="seafood" class="category-section">
+        <h2 class="section-title">From the Sea</h2>
+        <div class="menu-grid">
+          <!-- Shrimp Ranch -->
+          <div class="menu-item">
+            <div class="item-image">
+              <img
+                src="sharmp-ranch-300x300.png"
+                alt="Shrimp Ranch"
+              />
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <span class="item-title">Shrimp Ranch</span>
+              </div>
+              <p class="item-desc">
+                Breaded shrimp, cocktail sauce, mozzarella, fresh parsley.
+              </p>
+
+              <div class="price-grid-wrapper">
+                <div class="price-col">
+                  <div class="price-col-header">Regular</div>
+                  <div class="price-row">
+                    <span>Medium</span> <span class="price-val">EGP 350</span>
+                  </div>
+                  <div class="price-row">
+                    <span>Large</span> <span class="price-val">EGP 430</span>
+                  </div>
+                </div>
+                <div class="price-col stuffed-highlight">
+                  <div class="price-col-header">Stuffed Crust</div>
+                  <div class="price-row"><span>EGP 490</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+ <footer>
+        <img src="logo-web.png" alt="Logo" class="footer-logo">
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+      // 1. Theme Toggle
+      const themeToggle = document.getElementById("themeToggle");
+      const htmlElement = document.documentElement;
+      const savedTheme = localStorage.getItem("theme") || "dark";
+      htmlElement.setAttribute("data-theme", savedTheme);
+      themeToggle.textContent = savedTheme === "dark" ? "☀" : "🌙";
+
+      themeToggle.addEventListener("click", () => {
+        const newTheme =
+          htmlElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        htmlElement.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
+        themeToggle.textContent = newTheme === "dark" ? "☀" : "🌙";
+      });
+
+      // 2. Mobile Menu
+      const hamburger = document.getElementById("hamburger");
+      const navLinks = document.getElementById("navLinks");
+
+      hamburger.addEventListener("click", () => {
+        navLinks.classList.toggle("active");
+        const bars = hamburger.querySelectorAll(".bar");
+        if (navLinks.classList.contains("active")) {
+          bars[0].style.transform = "rotate(45deg) translate(5px, 6px)";
+          bars[1].style.opacity = "0";
+          bars[2].style.transform = "rotate(-45deg) translate(5px, -6px)";
+        } else {
+          bars[0].style.transform = "none";
+          bars[1].style.opacity = "1";
+          bars[2].style.transform = "none";
+        }
+      });
+
+      // 3. Search Functionality
+      const searchInput = document.getElementById("searchInput");
+      const menuItems = document.querySelectorAll(".menu-item");
+      const noResults = document.getElementById("noResults");
+      const sections = document.querySelectorAll(".category-section");
+
+      searchInput.addEventListener("input", (e) => {
+        const term = e.target.value.toLowerCase();
+        let hasResults = false;
+
+        menuItems.forEach((item) => {
+          const text = item.textContent.toLowerCase();
+          if (text.includes(term)) {
+            item.style.display = "flex";
+            hasResults = true;
+          } else {
+            item.style.display = "none";
+          }
+        });
+
+        if (!hasResults) {
+          noResults.style.display = "block";
+        } else {
+          noResults.style.display = "none";
+        }
+
+        if (term.length > 0) {
+          // Optional: Hide empty sections
+        } else {
+          menuItems.forEach((item) => (item.style.display = "flex"));
+        }
+      });
+
+      // 4. Highlight Active Category Link on Scroll
+      const catLinks = document.querySelectorAll(".cat-link");
+
+      window.addEventListener("scroll", () => {
+        let current = "";
+        sections.forEach((section) => {
+          const sectionTop = section.offsetTop;
+          if (pageYOffset >= sectionTop - 200) {
+            current = section.getAttribute("id");
+          }
+        });
+
+        catLinks.forEach((link) => {
+          link.classList.remove("active");
+          if (link.getAttribute("href").includes(current)) {
+            link.classList.add("active");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

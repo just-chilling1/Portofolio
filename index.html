@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza88 | Luxury Dining in Egypt</title>
+    <link rel="stylesheet" href="index.css">
+
+    <!-- Google Fonts for High-End Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Fixed Navbar -->
+    <header class="navbar" id="navbar">
+        <div class="logo-container">
+            <img src="logo-web.png" alt="Pizza88 Logo" class="logo-img">
+        </div>
+
+        <nav>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="pizza.html" class="nav-link">Pizza</a></li>
+                <li><a href="Appetizers.html" class="nav-link">Appetizers</a></li>
+                <li><a href="Desserts.html" class="nav-link">Desserts & Drinks</a></li>
+                <li><a href="Locations.html" class="nav-link">Locations</a></li>
+            </ul>
+        </nav>
+
+        <div class="nav-controls">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme">
+                ☀
+            </button>
+            <div class="hamburger" id="hamburger">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Slider -->
+    <section id="home" class="hero-slider">
+        <div class="slide active">
+            <img src="First-Slider.jpg" alt="Gourmet Pizza" class="slide-bg">
+        </div>
+        <div class="slide">
+            <img src="Second-Sledr.jpg" alt="Luxury Interior" class="slide-bg">
+        </div>
+        <div class="slide">
+            <img src="Third-Slider.jpg" alt="Fresh Dough" class="slide-bg">
+        </div>
+
+        <div class="hero-content">
+            <p class="hero-subtitle">Established in Egypt</p>
+            <h1 class="hero-title">EAT BETTER<br>PIZZA</h1>
+            <button class="btn-cta" onclick="document.getElementById('menu-preview').scrollIntoView();">Explore
+                Menu</button>
+        </div>
+
+        <div class="slider-dots">
+            <div class="dot active" data-index="0"></div>
+            <div class="dot" data-index="1"></div>
+            <div class="dot" data-index="2"></div>
+        </div>
+    </section>
+
+    <!-- About / Brand Section -->
+    <section class="section about-section">
+        <div class="about-image">
+            <img src="ORDER-NOW_Pizza88.jpg" alt="Pizza Chef">
+        </div>
+        <div class="about-text">
+            <span>Our Legacy</span>
+            <h2>The Art of '88</h2>
+            <p>At Pizza88, we believe that luxury lies in simplicity. Sourcing the finest ingredients from local
+                Egyptian farms and importing premium Italian flour, we craft pizzas that aren't just meals—they are
+                experiences.</p>
+            <p>Our signature black crust and meticulous preparation define the standard for high-end dining in Cairo and
+                beyond.</p>
+            <a href="#most-ordered" class="arrow-link">Try Our Best Sellers &rarr;</a>
+        </div>
+    </section>
+
+    <!-- Menu Categories -->
+    <section id="menu-preview" class="section menu-preview-section">
+        <div class="section-header">
+            <span>Collections</span>
+            <h2>Curated Selection</h2>
+        </div>
+
+        <div class="categories-grid">
+            <div class="category-card">
+                <div class="cat-icon">🍕</div>
+                <h3>Pizza</h3>
+                <p>Hand-tossed dough, San Marzano tomato sauce, and artisanal toppings.</p>
+                <a href="pizza.html"><span class="arrow-link">View Selection &rarr;</span></a>
+            </div>
+
+            <div class="category-card">
+                <div class="cat-icon">🥗</div>
+                <h3>Appetizers</h3>
+                <p>From crispy calamari to burrata salads, start your meal right.</p>
+                <a href="Appetizers.html"><span class="arrow-link">View Selection &rarr;</span></a>
+            </div>
+
+            <div class="category-card">
+                <div class="cat-icon">🍰</div>
+                <h3>Desserts</h3>
+                <p>Decadent Italian sweets and gelato to finish your journey.</p>
+                <a href="Desserts.html"><span class="arrow-link">View Selection &rarr;</span></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Most Ordered Section -->
+    <section id="most-ordered" class="section most-ordered-section">
+        <div class="section-header">
+            <span>Signature</span>
+            <h2>Most Ordered</h2>
+        </div>
+
+        <div class="dishes-grid">
+            <!-- Dish 1 -->
+            <div class="dish-card">
+                <div class="dish-image">
+                    <img src="png-1-300x300.png" alt="’88’s Meat Deluxe">
+                </div>
+                <div class="dish-content">
+                    <div class="dish-header">
+                        <h3 class="dish-title">’88’s Meat Deluxe</h3>
+                    </div>
+                    <p class="dish-desc">Wild mushroom cream, black truffle oil, parmesan crisps, and fresh thyme on our
+                        signature black crust.</p>
+                </div>
+            </div>
+
+            <!-- Dish 2 -->
+            <div class="dish-card">
+                <div class="dish-image">
+                    <img src="smoked-out-300x300.png" alt="smoked-out">
+                </div>
+                <div class="dish-content">
+                    <div class="dish-header">
+                        <h3 class="dish-title">Smoked Out Pizza</h3>
+                    </div>
+                    <p class="dish-desc">Spicy salami, roasted red peppers, chili flakes, and mozzarella drizzled with
+                        honey.</p>
+                </div>
+            </div>
+
+            <!-- Dish 3 -->
+            <div class="dish-card">
+                <div class="dish-image">
+                    <img src="Red-velvet.jpg" alt="Cake">
+                </div>
+                <div class="dish-content">
+                    <div class="dish-header">
+                        <h3 class="dish-title">Red-Velvet Cake</h3>
+                    </div>
+                    <p class="dish-desc"> Red Velvet with cream cheese frosting.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <img src="logo-web.png" alt="Pizza88 Logo" style="filter: brightness(0) invert(1);">
+                <p style="color: #666; margin-top: 20px;">Redefining the pizza experience in Egypt since 1988.</p>
+            </div>
+
+            <div class="footer-links">
+                <img src="STAMP-01-1-150x150.png" alt="">
+            </div>
+
+            <div class="footer-contact">
+                <h4>Contact</h4>
+                <ul>
+                    <li>Call Us</li>
+                    <li>19988</li>
+                </ul>
+
+                <!-- Social Icons with SVGs
+                <div class="social-icons">
+                    <a href="#" class="social-icon" aria-label="Instagram">
+                         Instagram Icon 
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M12 2.163c3.204 0 3.584.012 4.85.072 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                        </svg>
+                    </a>
+                    <a href="#" class="social-icon" aria-label="Facebook">
+                         Facebook Icon 
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div> -->
+
+    </footer>
+    <script src="index.js"></script>
+</body>
+
+</html>

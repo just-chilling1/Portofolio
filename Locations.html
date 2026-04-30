@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locations | Pizza88 Egypt</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           CSS VARIABLES (Consistent)
+           ========================================= */
+        :root {
+            --bg-color: #050505;
+            --bg-secondary: #121212;
+            --text-main: #f5f5f5;
+            --text-muted: #a0a0a0;
+            --accent-color: #D32F2F;
+            --gold-accent: #C5A059;
+            --card-bg: #1a1a1a;
+            --border-color: #333;
+            --nav-height: 80px;
+            --transition-speed: 0.3s;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #ffffff;
+            --bg-secondary: #f4f4f4;
+            --text-main: #1a1a1a;
+            --text-muted: #555555;
+            --accent-color: #D32F2F;
+            --gold-accent: #8a703a;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+        }
+
+        /* =========================================
+           RESET & BASE
+           ========================================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 0.02em; }
+        a { text-decoration: none; color: inherit; transition: color 0.3s ease; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        /* =========================================
+           FIXED NAVBAR
+           ========================================= */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--nav-height);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            background-color: #000000; 
+            border-bottom: 1px solid #222;
+            z-index: 1000;
+        }
+
+        .logo-container { height: 55px; display: flex; align-items: center; }
+        .logo-img { height: 100%; width: auto; object-fit: contain; }
+
+        .nav-links { display: flex; gap: 30px; }
+        .nav-link {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffffff !important;
+            opacity: 0.7;
+        }
+        .nav-link:hover, .nav-link.active { opacity: 1; color: var(--accent-color) !important; }
+
+        .nav-controls { display: flex; align-items: center; gap: 15px; }
+        
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #ffffff !important;
+            width: 35px; height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+        .theme-toggle:hover { border-color: var(--accent-color); color: var(--accent-color) !important; }
+
+        .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 5px; }
+        .bar { width: 25px; height: 2px; background-color: #ffffff !important; }
+
+        /* =========================================
+           LOCATIONS HERO
+           ========================================= */
+        .locations-hero {
+            margin-top: var(--nav-height);
+            height: 50vh;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://picsum.photos/seed/cairocity/1920/600?grayscale');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .locations-hero h1 {
+            font-size: 3.5rem;
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+
+        .hotline-cta {
+            font-size: 2.5rem;
+            font-family: 'Playfair Display', serif;
+            color: var(--accent-color);
+            font-weight: 700;
+            letter-spacing: 2px;
+            border: 2px solid var(--accent-color);
+            padding: 15px 40px;
+            border-radius: 50px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .hotline-cta:hover {
+            background: var(--accent-color);
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        .hero-sub {
+            margin-top: 20px;
+            color: #aaa;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        /* =========================================
+           SEARCH & FILTER SECTION
+           ========================================= */
+        .search-section {
+            padding: 40px 5%;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: var(--nav-height);
+            z-index: 900;
+        }
+
+        .search-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-icon { color: var(--text-muted); font-size: 1.2rem; }
+
+        .location-search {
+            width: 100%;
+            padding: 15px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 1.2rem;
+            font-family: 'Montserrat', sans-serif;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .location-search:focus { border-color: var(--accent-color); }
+        .location-search::placeholder { color: var(--text-muted); font-weight: 300; }
+
+        /* =========================================
+           LOCATIONS GRID
+           ========================================= */
+        .locations-container {
+            padding: 60px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .location-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .location-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+
+        .location-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background-color: var(--accent-color);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .location-card:hover::before { opacity: 1; }
+
+        .area-badge {
+            display: inline-block;
+            background-color: rgba(197, 160, 89, 0.1);
+            color: var(--gold-accent);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .branch-name {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--text-main);
+        }
+
+        .branch-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .info-icon { color: var(--accent-color); margin-top: 3px; }
+
+        .card-actions {
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-link {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            border-bottom: 1px solid transparent;
+            transition: 0.3s;
+        }
+
+        .btn-link:hover { border-color: var(--accent-color); color: var(--accent-color); }
+
+        .no-locations {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            display: none;
+        }
+
+        /* =========================================
+           FOOTER
+           ========================================= */
+        footer {
+            background-color: #000;
+            color: #666;
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid #222;
+            margin-top: 60px;
+        }
+        .footer-logo { height: 60px; margin-bottom: 20px; filter: brightness(0) invert(1); }
+
+        /* =========================================
+           RESPONSIVE
+           ========================================= */
+        @media (max-width: 768px) {
+            .locations-hero h1 { font-size: 2.5rem; }
+            .hotline-cta { font-size: 1.8rem; padding: 10px 30px; }
+            .nav-links {
+                position: fixed; top: var(--nav-height); right: -100%; width: 100%;
+                height: calc(100vh - var(--nav-height)); background-color: #000;
+                flex-direction: column; align-items: center; padding-top: 40px;
+                transition: 0.3s;
+            }
+            .nav-links.active { right: 0; }
+            .hamburger { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fixed Navbar -->
+    <header class="navbar">
+        <div class="logo-container">
+            <img src="logo-web.png" alt="Pizza88 Logo" class="logo-img">
+        </div>
+
+        <nav>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="pizza.html" class="nav-link">Pizza</a></li>
+                <li><a href="Appetizers.html" class="nav-link">Appetizers</a></li>
+                <li><a href="Desserts.html" class="nav-link">Desserts</a></li>
+                <li><a href="#" class="nav-link active">Locations</a></li>
+            </ul>
+        </nav>
+
+        <div class="nav-controls">
+            <button class="theme-toggle" id="themeToggle">☀</button>
+            <div class="hamburger" id="hamburger">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="locations-hero">
+        <h1>Find Your Nearest Slice</h1>
+        <a href="tel:19988" class="hotline-cta">19988</a>
+        <p class="hero-sub">Central Hotline for Delivery & Inquiries</p>
+    </section>
+
+    <!-- Search Filter -->
+    <div class="search-section">
+        <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="locationSearch" class="location-search" placeholder="Search by area or street...">
+        </div>
+    </div>
+
+    <!-- Locations Grid -->
+    <main class="locations-container">
+        <div class="locations-grid" id="locationsGrid">
+
+            <!-- CAIRO & NEW CAIRO -->
+            
+            <div class="location-card">
+                <span class="area-badge">Nasr City</span>
+                <h3 class="branch-name">Abbas El Akkad</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>14 Abbas El Akkad Street, Nasr City.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Nasr City</span>
+                <h3 class="branch-name">El Hossary</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Near El Hossary Mosque, Nasr City.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Nasr City</span>
+                <h3 class="branch-name">El Stad</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>El Stad Gardens, Nasr City.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">New Cairo</span>
+                <h3 class="branch-name">5th Settlement</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Street 90, 5th Settlement, New Cairo.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">New Cairo</span>
+                <h3 class="branch-name">Twin Plaza 5th Settlement</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Twin Plaza Mall, 5th Settlement.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">New Cairo</span>
+                <h3 class="branch-name">Palm Hills</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Palm Hills Katameya, New Cairo.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">New Cairo</span>
+                <h3 class="branch-name">El Souq El Sharky</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>El Souq El Sharky, New Cairo.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">New Cairo</span>
+                <h3 class="branch-name">Golden Square</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Golden Square Mall, New Cairo.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">El Rehab</span>
+                <h3 class="branch-name">Al Rehab – Chillout</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Chillout Plaza, El Rehab City.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Mokattam</span>
+                <h3 class="branch-name">Street 9, El Mokattam</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Street 9, El Mokattam.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <!-- HELIOPOLIS & SHERATON -->
+
+            <div class="location-card">
+                <span class="area-badge">Heliopolis</span>
+                <h3 class="branch-name">Gesr Al Suez</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Gesr Al Suez Street, Heliopolis.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Heliopolis</span>
+                <h3 class="branch-name">Sheraton</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Sheraton District, Cairo.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Heliopolis</span>
+                <h3 class="branch-name">Tivoli Dome</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Tivoli Dome Complex, Heliopolis.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <!-- MAADI -->
+
+            <div class="location-card">
+                <span class="area-badge">Maadi</span>
+                <h3 class="branch-name">Concord</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Concord Plaza, Maadi.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Maadi</span>
+                <h3 class="branch-name">Maadi El Nasr</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Maadi El Nasr Street, Cairo.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Maadi</span>
+                <h3 class="branch-name">Nile View Mall</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Nile View Mall, Maadi.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <!-- GIZA & ZAYED -->
+
+            <div class="location-card">
+                <span class="area-badge">Sheikh Zayed</span>
+                <h3 class="branch-name">Sheikh Zayed</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Central District, Sheikh Zayed.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Sheikh Zayed</span>
+                <h3 class="branch-name">Mall of Egypt</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>First Floor, Mall of Egypt, 26 July Corridor.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Cairo</span>
+                <h3 class="branch-name">Mobil GS</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>GS Mobil Station, Cairo.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <!-- GOVERNORATES & OUTSIDE CAIRO -->
+
+            <div class="location-card">
+                <span class="area-badge">New Capital</span>
+                <h3 class="branch-name">El Shark Station</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>El Shark Train Station, New Capital.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Alexandria</span>
+                <h3 class="branch-name">Dandy Mall</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Dandy Mall, Alexandria.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">Qalyubia</span>
+                <h3 class="branch-name">Banha</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>Main Street, Banha.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <span class="area-badge">North Coast</span>
+                <h3 class="branch-name">El Alamein</h3>
+                <div class="branch-info">
+                    <div class="info-row"><span class="info-icon">📍</span><span>El Alamein, North Coast.</span></div>
+                    <div class="info-row"><span class="info-icon">🕒</span><span>Open Daily: 11:00 AM - 3:00 AM</span></div>
+                </div>
+                <div class="card-actions">
+                    <a href="#" class="btn-link">View Map</a>
+                    <a href="tel:19988" class="btn-link">Call</a>
+                </div>
+            </div>
+
+            <div id="noLocations" class="no-locations">
+                No branches found in this area. Call 19988 for more info.
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        <img src="logo-web.png" alt="Logo" class="footer-logo">
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 1. Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        themeToggle.textContent = savedTheme === 'dark' ? '☀' : '🌙';
+
+        themeToggle.addEventListener('click', () => {
+            const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeToggle.textContent = newTheme === 'dark' ? '☀' : '🌙';
+        });
+
+        // 2. Mobile Menu
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const bars = hamburger.querySelectorAll('.bar');
+            if(navLinks.classList.contains('active')) {
+                bars[0].style.transform = 'rotate(45deg) translate(5px, 6px)';
+                bars[1].style.opacity = '0';
+                bars[2].style.transform = 'rotate(-45deg) translate(5px, -6px)';
+            } else {
+                bars[0].style.transform = 'none'; bars[1].style.opacity = '1'; bars[2].style.transform = 'none';
+            }
+        });
+
+        // 3. Location Search Functionality
+        const searchInput = document.getElementById('locationSearch');
+        const locationCards = document.querySelectorAll('.location-card');
+        const noLocationsMsg = document.getElementById('noLocations');
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            let hasResults = false;
+
+            locationCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(term)) {
+                    card.style.display = 'block';
+                    hasResults = true;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            if (!hasResults) {
+                noLocationsMsg.style.display = 'block';
+            } else {
+                noLocationsMsg.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
